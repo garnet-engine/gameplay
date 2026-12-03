@@ -117,12 +117,12 @@ describe "Garnet::Gameplay tags, abilities and possession (W2)" do
     asc.try_activate("fireball").should be_false # on cooldown
 
     world.spawn(Garnet::Gameplay::AbilityComponent.new(asc))
-    world.schedule.run(Garnet::Schedule::Phase::Update, 1.1)
+    world.schedule.run(Garnet::Schedule::Phase::Update, 1.1_f32)
     asc.attributes[:damage].should be_close(10.0, 1e-6) # enrage expired
     asc.tags.has?("Status.Buff.Enraged").should be_false
     asc.attributes[:health].should be_close(90.0, 1e-6) # 2 burn ticks at 0.5s and 1.0s
 
-    world.schedule.run(Garnet::Schedule::Phase::Update, 1.0)
+    world.schedule.run(Garnet::Schedule::Phase::Update, 1.0_f32)
     asc.try_activate("fireball").should be_true # cooldown elapsed
     fired.should eq(2)
   end
