@@ -2,7 +2,7 @@ name: garnet-gameplay
 version: 0.1.0
 crystal: ">= 1.19.1"
 license: MIT
-description: Gameplay framework for Garnet: hierarchical gameplay tags, attributes, effects, abilities, and controller/pawn possession
+description: "Gameplay framework for Garnet: hierarchical gameplay tags, attributes, effects, abilities, and controller/pawn possession"
 
 dependencies:
   garnet-ecs:
