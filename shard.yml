@@ -5,6 +5,9 @@ license: MIT
 description: "Gameplay framework for Garnet: hierarchical gameplay tags, attributes, effects, abilities, and controller/pawn possession"
 
 dependencies:
+  garnet-reflect:
+    github: garnet-engine/reflect
+    branch: main
   garnet-ecs:
     github: garnet-engine/ecs
     branch: main
