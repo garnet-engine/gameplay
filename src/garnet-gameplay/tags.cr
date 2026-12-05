@@ -119,13 +119,42 @@ module Garnet::Gameplay
       @counts.keys
     end
 
+    def count(tag : GameplayTag | String) : Int32
+      t = tag.is_a?(GameplayTag) ? tag : GameplayTag.new(tag)
+      @counts.fetch(t, 0)
+    end
+
+    def counts : Hash(GameplayTag, Int32)
+      @counts.dup
+    end
+
+    def ==(other : TagContainer) : Bool
+      @counts == other.@counts
+    end
+
     def to_json(json : JSON::Builder) : Nil
-      @counts.keys.map(&.name).sort!.to_json(json)
+      json.array do
+        @counts.keys.sort_by!(&.name).each do |tag|
+          @counts[tag].times { json.string(tag.name) }
+        end
+      end
+    end
+
+    def self.new(pull : JSON::PullParser) : self
+      container = new
+      if pull.kind.begin_array?
+        pull.read_array { container.add(pull.read_string) }
+      else
+        pull.read_object do |name|
+          n = pull.read_int.to_i32
+          n.times { container.add(name) }
+        end
+      end
+      container
     end
 
     def self.from_json(input : String | IO) : self
-      names = Array(String).from_json(input)
-      new(names)
+      new(JSON::PullParser.new(input))
     end
   end
 
