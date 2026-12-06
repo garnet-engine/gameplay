@@ -120,17 +120,26 @@ module Garnet::Gameplay
   end
 
   # ECS plugin ticking `AbilityComponent` cooldowns/effects and `GameState#elapsed`.
+  #
+  # Pass `tick_phase: Garnet::Schedule::Phase::FixedUpdate` for deterministic
+  # networked fixed-tick ability simulation.
   class Plugin
     include Garnet::Plugin
 
-    def initialize(@mode : GameMode = GameMode.new)
+    getter tick_phase : Garnet::Schedule::Phase
+
+    def initialize(
+      @mode : GameMode = GameMode.new,
+      *,
+      @tick_phase : Garnet::Schedule::Phase = Garnet::Schedule::Phase::Update,
+    )
     end
 
     def build(world : Garnet::World) : Nil
       world.add_resource(@mode)
       world.add_resource(GameState.new)
-      world.schedule.add(Garnet::Schedule::Phase::Update, name: "gameplay.tick", reads: {AbilityComponent}) do |target, delta|
-        state = target.resource(GameState)
+      world.schedule.add(@tick_phase, name: "gameplay.tick", reads: {AbilityComponent}, writes: {GameState}) do |target, delta|
+        state = target.resource_mut(GameState)
         state.elapsed += delta if state.phase.in_progress?
         target.query(AbilityComponent) do |_, comp|
           comp.system.tick(delta)
